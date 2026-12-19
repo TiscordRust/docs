@@ -16,6 +16,8 @@ The original repository now hosts the [client](https://github.com/TiscordRust/cl
 
 ## Engineering
 
+See the [shared project roadmap](ROADMAP.md) for milestones and component ownership.
+
 - [Development, testing and releases](DEVELOPMENT.md)
 - [Encryption design](T01_E2EE_EVOLUTION.md)
 - [Multi-device history](T02_MULTI_DEVICE_HISTORY.md)
