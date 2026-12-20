@@ -7,6 +7,8 @@
 | Join an existing server | [Desktop and browser](site/join.en.md) | [ورود و تماس](site/join.fa.md) |
 | One Linux VPS | [EZ Mode](site/install.en.md) | [نصب آسان](site/install.fa.md) |
 | Different web and API hosts | [Split deployment](site/split.en.md) | [جداسازی وب](site/split.fa.md) |
+| Web and Core together, media elsewhere | [First external LiveKit](site/external.en.md) | [اولین نود مستقل](site/external.fa.md) |
+| Grow an EZ deployment | [Staged migration](site/move.en.md) | [مهاجرت تدریجی](site/move.fa.md) |
 | One or more countries | [Media nodes](site/voice.en.md) | [نودهای مدیا](site/voice.fa.md) |
 | Maintain a deployment | [Backup and updates](site/care.en.md) | [بکاپ و ارتقا](site/care.fa.md) |
 | Add playback | [Music bot](site/music.en.md) | [ربات موسیقی](site/music.fa.md) |
