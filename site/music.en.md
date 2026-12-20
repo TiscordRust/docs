@@ -4,7 +4,7 @@ Music bot → HTTPS + WebSocket → Core
 
 ## Create the bot account
 
-Open Bots & Apps → My Bot Accounts. Create a bot, copy its token privately and invite it to a non-encrypted community. Use a separate working directory on a Docker host.
+Open Bots & Apps → My Bot Accounts. Create a bot, keep its token private and select Link music only. You must own the bot and have Manage Server permission. Link once after upgrading. Chat stays encrypted. Core and the bot can see music searches, requester details, queue and audio, without access to chat or call keys. Use a separate working directory on a Docker host.
 
 ```sh
 git clone https://github.com/TiscordRust/tiscord-music-bot.git
@@ -24,4 +24,4 @@ docker compose ps
 
 ## Play a test track
 
-Check bridge status in the private bot console on port 8095. Join a voice channel and try the music panel. If disconnected, verify the API address, invitation and token. Rotate exposed tokens immediately.
+Check bridge status in the private bot console on port 8095. Join a voice channel and try the music panel. If disconnected, verify the API address, link and token. Use Disconnect player to revoke access. Rotate exposed tokens immediately.
