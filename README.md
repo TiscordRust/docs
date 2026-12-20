@@ -1,6 +1,19 @@
 # Tiscord documentation
 
-Start with the [desktop downloads](https://github.com/TiscordRust/client/releases/latest) or [install a server](https://github.com/TiscordRust/server#install-the-stable-release).
+[Website](https://tiscordrust.github.io/#/en/home) · [انتخاب روش نصب](https://tiscordrust.github.io/#/fa/host) · [Downloads](https://github.com/TiscordRust/client/releases/latest)
+
+| Goal | English | فارسی |
+| --- | --- | --- |
+| Join an existing server | [Desktop and browser](site/join.en.md) | [ورود و تماس](site/join.fa.md) |
+| One Linux VPS | [EZ Mode](site/install.en.md) | [نصب آسان](site/install.fa.md) |
+| Different web and API hosts | [Split deployment](site/split.en.md) | [جداسازی وب](site/split.fa.md) |
+| One or more countries | [Media nodes](site/voice.en.md) | [نودهای مدیا](site/voice.fa.md) |
+| Maintain a deployment | [Backup and updates](site/care.en.md) | [بکاپ و ارتقا](site/care.fa.md) |
+| Add playback | [Music bot](site/music.en.md) | [ربات موسیقی](site/music.fa.md) |
+
+![Pin a channel to one region in the owner console](screenshots/channel-routing.png)
+
+New installations use [Deploy](https://github.com/TiscordRust/deploy). For an existing installation under /opt/tiscord keep its original CLI and [migration guide](https://github.com/TiscordRust/server/blob/main/deploy/CORE.md).
 
 ## Operations
 
@@ -8,7 +21,7 @@ Start with the [desktop downloads](https://github.com/TiscordRust/client/release
 - [Primary, edge, replica and hybrid nodes](NODE_ARCHITECTURE.md)
 - [Administration, access and recovery](SUPERADMIN_PANEL.md)
 - [Standalone music bot](MUSIC_BOT.md)
-- [Screen sharing and RustDesk](RUSTDESK_SCREEN_SHARE.md)
+- [Screen sharing and call privacy](SCREEN_SHARE.md)
 
 ## Moving from the original repository
 

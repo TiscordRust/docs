@@ -1,5 +1,9 @@
 # Standalone Music Bot
 
+[English](site/music.en.md) · [فارسی](site/music.fa.md)
+
+![Local test bot connected to one community](screenshots/music-console.png)
+
 Tiscord hosts the player panel and checks membership, roles and app permissions. The [standalone Rust music bot](https://github.com/TiscordRust/tiscord-music-bot) owns its database, search, playlists, queue and audio cache. It can run on a separate machine with outbound HTTPS and WebSocket access.
 
 1. Deploy a Tiscord build with the music bridge. Open **Bot Apps / Bots & Apps / My Bot Accounts**, create a dedicated account, save the one-time token and invite the bot to a non-encrypted server.

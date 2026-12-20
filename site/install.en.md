@@ -1,48 +1,35 @@
-# Install on one VPS
+# One server with EZ Mode
 
-HTTPS → Caddy → Web + API + SQLite + LiveKit
+One VPS  ·  Web + Core + SQLite + LiveKit + TURN
 
-## Prepare a clean Linux VPS
+## Prepare a fresh machine
 
-Use x86_64 or arm64, a public IPv4, SSH, sudo, Bash and curl. Take a snapshot first. Allow TCP 80, 443, 7881 and UDP 50000–50100 on both host and provider firewalls. Keep SSH available. For your own domain point chat.example.com and lk.chat.example.com to the same IP with DNS-only A records. Replace all examples with your own names.
+Use a fresh Linux VPS with public IPv4, sudo, Bash, curl and Docker Compose v2. On apt systems the installer can install Docker. If you already have /opt/tiscord, keep its existing CLI and back up before migrating.
 
-## Inspect the installer over SSH
+## Set DNS and open ports
 
-On the VPS in an empty directory, review the stable script, press q to leave the viewer and preview the deployment. Expect a plan without changes to services.
+Point two DNS-only A records at your IP, for example chat.example.org and lk.chat.example.org. Alternatively leave the hostname blank for sslip.io. Allow TCP 80, 443, 7881 and UDP 3478, 40000–40999, 50000–50100 on both host and provider firewalls.
+
+## Choose 1 in the installer
+
+Run this on the VPS. Accept EZ Mode with Enter, enter the chat hostname without https:// and choose an owner username. Wait for the HTTPS and service checks to finish.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/TiscordRust/server/main/install.sh -o install.sh
-less install.sh
-bash install.sh --plan
+curl -fsSL https://raw.githubusercontent.com/TiscordRust/deploy/main/install.sh | sudo bash
 ```
 
-## Install the full stack
+## Sign in as owner
 
-On the same VPS run the command below. Press Enter for Standalone Server and Enter again for automatic HTTPS via sslip.io, or choose 2 for your own domains. Set the owner username. Leave the password blank to generate one and store it privately. Docker Compose starts the services.
+Read the generated login in a private terminal. Open the printed HTTPS address for chat and add /admin/ for administration. Store the password privately.
 
 ```sh
-sudo TISCORD_BRANCH=main bash install.sh
+sudo /opt/tiscord-deploy/manage credentials
 ```
 
-## Verify HTTPS and sign in
+## Verify the first call
 
-On the VPS substitute the printed URL below. Expect running services and JSON. Open that HTTPS URL in your browser and sign in as owner. Append /admin/ for administration. If needed, sudo tiscord info displays initial credentials in a private terminal. Never share its output.
-
-```sh
-sudo tiscord status
-curl -fsS https://chat.example.com/api/node/info
-```
-
-## Invite a second person
-
-Create a community via Create or Join Server. Right-click its icon and select Copy Invite Link. Send it privately. Ask someone on another network to join with a separate account. Exchange a live message and a small upload, then join the same voice channel, grant microphone permission and verify speech in both directions.
-
-## Diagnose or roll back
-
-On the VPS inspect logs. For TLS errors check both DNS records and ports 80/443. If messages need a refresh, check WebSocket forwarding on /ws. For silent calls verify the LiveKit hostname, UDP range and TCP 7881. To undo a fresh install restore the pre-install snapshot before accepting user data.
+Run the check, then use Copy Invite Link to invite a second device on another network. Test two-way speech, camera and Watch with shared audio. A successful health check alone cannot verify UDP through your firewall.
 
 ```sh
-sudo tiscord logs tiscord
-sudo tiscord logs livekit
-sudo tiscord logs caddy
+sudo /opt/tiscord-deploy/manage check
 ```

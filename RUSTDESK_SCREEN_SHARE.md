@@ -1,3 +1,7 @@
+# Legacy screen gateway · مسیر قدیمی اشتراک صفحه
+
+> Historical reference only. For current deployments see [LiveKit screen sharing](SCREEN_SHARE.md). راهنمای زیر مخصوص نسخه‌های قدیمی است.
+
 # اشتراک صفحهٔ Tiscord با RustDesk
 
 در کانال‌های صوتی Primary و تماس مستقیم، **تمام فریم‌های اشتراک صفحه از رلهٔ رسمی RustDesk یعنی `hbbr` عبور می‌کنند**. هر دو روش انتخاب تصویر، یعنی پنجرهٔ استاندارد سیستم و ضبط بومی دسکتاپ، همین مسیر را دارند. قطع رله باعث بازگشت تصویر به LiveKit نمی‌شود.

@@ -1,16 +1,22 @@
 # Regional nodes and outage recovery
 
-**Release v0.4.0** · Server 0.4.0 · Client 0.4.0
+[New installations](site/install.en.md) · [Separate web](site/split.en.md) · [Media nodes](site/voice.en.md) · [آموزش فارسی](site/voice.fa.md)
 
-## خلاصه برای ادامهٔ کار
+For a new community use [Tiscord Deploy](https://github.com/TiscordRust/deploy). Core stores accounts, permissions, messages and uploads. Web can run independently. A channel uses one LiveKit room for microphone, camera, screen video and shared audio. The first participant pins the room to an allowed region.
 
-**کار در حال انجام** · [اشتراک صفحه با RustDesk](RUSTDESK_SCREEN_SHARE.md) تصویر را در کانال صوتی و تماس مستقیم از رلهٔ خصوصی Primary می‌فرستد. صدا و دوربین روی LiveKit می‌مانند. کار باقی‌ماندهٔ نودها در [چک‌لیست پیاده‌سازی](#implementation-checklist) آمده است.
+![New regional destination](screenshots/media-region.png)
 
-در حالت عادی همه‌چیز از آلمان سرویس می‌گیرد، حتی وقتی پینگ ایران بهتر است. هدف کاهش هزینهٔ ترافیک ایران است. در آینده کاربران یک اتاق می‌توانند با اجازهٔ مدیر، صدای زنده را از ایران عبور دهند. فایل، ویس ضبط‌شده و دانلودها همچنان روی آلمان می‌مانند. هنگام قطع اینترنت بین‌الملل، کاربران مجاز باید بتوانند داخل ایران چت کنند، فایل بفرستند و وارد ویس شوند. پس از اتصال، تغییرات هر دو طرف باید بدون تکرار یا حذف ناخواسته ادغام شوند.
+![Channel pinned to Frankfurt](screenshots/channel-routing.png)
 
-نصب مستقل و اتصال آزمایشی Edge روی دو میزبان لینوکسی بررسی شد. تماس دوطرفه با UDP و TCP، وب‌هوک، آپلود، اجرای دوبارهٔ نصب‌کننده و بازگشت به مسیر محلی موفق بود. هر دو بار نسخهٔ ایمیج‌ها یکسان بود. رجیستری روی Primary مقصد هر اتاق صوتی را در SQLite نگه می‌دارد. سیاست اتاق روی دو میزبان تست شد. مدیر برای هر کانال، مقصدهای مجاز اپراتور را فعال می‌کند. اولین نفر منطقه را انتخاب می‌کند. مسیر پیش‌فرض محلی است و Edge فقط میکروفون می‌پذیرد. آمار هر میزبان با `tiscord traffic` در دسترس است. ثبت یک‌بارمصرف همتای صوتی، تعویض کلید و لغو آن روی هر دو سرور آزمایش شد. همگام‌سازی یک‌طرفهٔ یک کانال با مجوز جدا، قطع شبکه، راه‌اندازی مجدد و ادامهٔ دانلود روی هر دو میزبان آزمایش شد. انتقال کامل، جلوگیری از دو نویسنده و برگشت به میزبان اول در دو نمونهٔ جدا تأیید شد. نسخهٔ محدود Hybrid برای یک کانال متنی و یک اتاق صوتی اختیاری با دو قطعی و بازگشت آزمایش شد. سوییچ خودکار کلاینت اصلی و بازگشت آن در Chrome روی دو میزبان آزمایش شد. در نسخهٔ مک هم سوییچ خودکار، باز شدن برنامه وسط قطعی، صدای دوطرفه با سیگنال آزمایشی و برگشت به نود اصلی تأیید شد. تماس قبلی خودکار منتقل نمی‌شود و چت رمزنگاری‌شدهٔ آفلاین پشتیبانی نمی‌شود. بعد از هر مرحله همین فایل را با نتیجهٔ تست‌ها و قدم بعدی به‌روز کن. هیچ کلید، توکن یا رمز واقعی در این فایل ننویس.
+## معماری فعلی
 
-## What works today
+برای نصب تازه از [نصاب مشترک](site/install.fa.md) استفاده کن. داده‌ها روی سرور اصلی می‌مانند. وب را می‌توان [جدا نصب کرد](site/split.fa.md). هر کانال برای میکروفون، دوربین، تصویر صفحه و صدای سیستم از یک نود LiveKit استفاده می‌کند. [راهنمای اشتراک صفحه](SCREEN_SHARE.md)
+
+## Earlier regional and hybrid tests
+
+The following role table and CLI examples describe the original server installer under /opt/tiscord. Historical test results apply to the builds tested at that time. The new installer has a different menu and uses /opt/tiscord-deploy.
+
+## Original server installer roles
 
 | Installer choice | Deployed services | Data and limits |
 |---|---|---|
@@ -59,7 +65,7 @@ Use two distinct DNS names. The primary origin takes HTTPS with an optional port
 
 ### Manual pairing for a dedicated test server
 
-**Skip pairing on the German production server for the intended cost policy.** This legacy procedure replaces the default backend for all unassigned rooms, DM calls, group calls, camera and screen audio. Screen video still traverses Primary. For per-channel testing use the [backend registry](#backend-registry). Uploads and recorded voice messages still use the API. An edge without any configured routes receives no calls from that server.
+**Changing the default affects unassigned rooms and private calls.** For a channel-specific destination use the [backend registry](#backend-registry). All four live tracks follow that destination. Uploads and recorded messages use Core.
 
 1. Use a separate test Tiscord instance with its own HTTPS origin as the edge's `TISCORD_PRIMARY_URL`. Save its original LiveKit settings. Drain calls first.
 2. Transfer only `LIVEKIT_URL`, `LIVEKIT_HTTP_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` from the edge's protected `.env` to the test API process environment through a private channel. The URLs should be `wss://lk.ir.example.com` for clients and `https://lk.ir.example.com` for RoomService. Do not copy entire environment files or send credentials to clients.
@@ -134,7 +140,7 @@ To add a backend on an installer-managed primary:
 - Clients send `{"media_registry":1}` to the existing voice token endpoint. Without an explicit choice, new rooms use the primary. See [room policy](#room-policy) to enable regional choices. Legacy first joins and unmapped channels use `default`. A legacy client joining a pinned Edge room receives 409 to avoid splitting the call. DM, group, whisper and remote sessions stay on the default.
 - Reservations count against capacity. Draining accepts existing rooms only. Disabled blocks new tokens. Remove a route before draining if new rooms should start locally. Keep endpoint IDs, origins and credentials stable until rooms finish. Missing assigned endpoints fail closed.
 - The API verifies each webhook signature, body digest, backend and physical room. A matching finish releases its assignment. Every five minutes, reservations older than the one-hour token lifetime plus one minute are eligible for removal only after RoomService confirms absence.
-- For a registered Edge run `scripts/check_edge.py` with `--phase paired --registry-edge` on the Edge. Use `scripts/check_media.py` on both clients with `--registry --channel-index 0 --select-backend edge1 --expect-backend edge1 --check-audio-only`, then another voice channel with `--channel-index 1 --expect-backend default` and the matching media hostname. Indices follow the API’s voice channel order.
+- For a registered Edge run `scripts/check_edge.py` with `--phase paired --registry-edge` on the Edge. Use `scripts/check_media.py` on both clients with `--registry --channel-index 0 --select-backend edge1 --expect-backend edge1 --check-video`, then another voice channel with `--channel-index 1 --expect-backend default` and the matching media hostname. Indices follow the API’s voice channel order.
 
 ### Registry lab verification · 2026-12-14
 
@@ -147,11 +153,11 @@ The same two hosts ran a working-tree API (unoptimized Rust lab image) and web b
 
 ## Room policy
 
-Migration 0022 starts with an empty allowlist for every channel. Existing registry `channels` entries now define eligibility. A channel can appear on multiple hosts. Existing room assignments persist until finish. Drain old rooms and let pre-upgrade tokens expire before relying on microphone-only grants.
+Migration 0022 starts with an empty allowlist for every channel. Existing registry `channels` entries now define eligibility. A channel can appear on multiple hosts. Existing room assignments persist until finish. Drain old rooms and let pre-upgrade tokens expire before changing the media policy.
 
 1. Add eligible voice channel IDs to each backend in the registry and restart the API. The installation owner selects destinations in **[Administration](SUPERADMIN_PANEL.md) → Nodes & voice → Voice routing** at `/admin/`. The panel sends `voice_backends` to `PUT /api/admin/channels/{id}/regions`. An empty array restores local-only routing for future calls. Changes are audited. The ordinary channel update endpoint rejects regional settings.
 2. Clients detecting `room-policy-v1` read `GET /api/channels/{id}/voice-policy` before joining. The first token locks the room. To select a region send `{"media_registry":1,"backend_id":"edge1"}` to the voice-token endpoint. A conflicting explicit choice gets 409. The client must refresh before joining. Changes to the allowlist apply to the next call.
-3. Primary stays available by default. All extra backends use LiveKit microphone-only source grants with data publishing disabled. Listeners without speaking permission receive no source grant. The UI shows the region, warns about traffic costs and disables camera and screen sharing. There is no automatic failover during a call.
+3. For each channel, allow Default, selected regions or both. A speaker can publish microphone, camera, screen video and system audio on the assigned node. Listeners receive no publication grants. Active calls do not migrate automatically.
 
 ### Local traffic counters
 
@@ -162,7 +168,7 @@ For a loopback-bound LiveKit host, set `LIVEKIT_METRICS_PORT=16789` or another u
 On 2026-12-15 the two existing lab hosts tested the working-tree API and web build. Lobby allowed the London Edge. Gaming Squad remained local. Both hosts ran real SDK clients with synthetic microphone input.
 
 - Non-admin edits, unlisted IDs, unauthorized channels and conflicting selections failed. Removing an allowance preserved the active room. With no explicit selection Lobby started locally.
-- Both clients received 50 non-silent frames each on the Edge and Primary. LiveKit denied camera and screen publications on the Edge. Both reservations and physical rooms cleared after exit.
+- Historical audio-only build. Both clients received 50 non-silent frames each on the Edge and Primary. LiveKit denied camera and screen publications on the Edge. Both reservations and physical rooms cleared after exit. The current room grants support all four sources.
 - Text, WAV and Ogg/Opus voice attachments downloaded byte-for-byte from the primary. Both local traffic counters increased on their respective calls. All 43 Rust tests, 41 client tests and installer regression tests passed.
 
 ## Peer enrollment
@@ -350,7 +356,7 @@ The following sections describe the broader target. The operating guide above li
 | Chat and history | Write in Germany. Sync selected text and metadata in the background | Read cached history and accept durable local messages | Merge both histories and reconcile edits and deletions |
 | Attachments, pictures, videos, voice notes | Upload and download directly in Germany. No bulk mirror by default | Save new files locally. Mark missing historical files unavailable | Resume transfer to Germany and verify receipts |
 | Live calls | Germany by default. Allow an authorized room to select Iran for audio | New local rooms in Iran | Drain existing rooms. Default new rooms to Germany |
-| Camera, screen share, remote sessions | Germany. Disable on an audio-only edge | Disable by default unless explicitly budgeted and permitted | Restore normal policy for new sessions |
+| Camera and screen share | Same node as the channel | Unavailable in the limited hybrid outage room | Restore normal policy for new sessions |
 
 Selecting a room region must apply to the entire room. A participant cannot independently change SFUs and still hear the other participants without a media bridge. Show the region, cost policy and any disabled features before joining. Enforce permitted track sources on the server. Keep an existing call on its chosen backend until it ends or users explicitly reconnect. Do not silently move high-bandwidth tracks to Iran.
 
@@ -375,14 +381,14 @@ Selecting a room region must apply to the entire room. A participant cannot inde
 - [x] Add role selection, media-only Compose and TLS configuration, preview guards, operator docs and mock installer tests.
 - [x] **Validate the edge on two disposable Linux hosts.** DNS, TLS, signed webhooks, RoomService, UDP, TCP fallback, same-version update and routing rollback passed. See [lab results](#lab-results).
 - [x] **Introduce a backend registry.** Model endpoint ID, region, capabilities, public WSS, private control URL, credential reference, status and limits. Migrate existing single-backend settings to a default entry. Store room-to-backend assignments atomically. Bind token issuance, webhook verification, moderation and room cleanup to that assignment. Reject events from the wrong backend. Keep old clients on the default route.
-- [x] **Expose room policy.** Add admin allowlists, audio-only enforcement, room choice, a region badge and per-host traffic counters. Prove that selecting Iran does not move uploads, voice notes or unrelated rooms. Keep DM, group and remote routes on the default until each is explicitly covered.
+- [x] **Expose room policy.** Add admin allowlists, source permissions, room choice, a region badge and per-host traffic counters. Prove that selecting Iran does not move uploads, voice notes or unrelated rooms. Keep DM, group and remote routes on the default until each is explicitly covered.
 - [x] **Enroll peers.** Separate logical community identity from physical node ID. Define signed capabilities, one-use enrollment, scoped credentials, rotation and revocation. Negotiate protocol versions. Never use public `node_id` or a shared database path as proof of trust.
 - [x] **Build durable sync.** Implement snapshot plus cursor, transactional outbox, inbox uniqueness, retries, replay bounds, tombstones and resumable blob manifests. Start with one channel, two databases and restart tests. Keep ciphertext opaque. Exclude plaintext identity keys and recovery secrets. Decide storage based on measurements. PostgreSQL and object storage remain options.
 - [x] **Verify full replica restore and writer fencing.** Measure recovery time and maximum data loss, verify identity continuity, rehearse promotion and rollback.
 - [x] **Verify macOS desktop switching and duplex regional audio.** See [two-host results](#hybrid-lab-verification).
 - [x] **Connect the main web client to Hybrid.** Verify signed discovery, offline reload, queued delivery and automatic return on two hosts.
 - [x] **Verify a delegated hybrid room under partition.** See [defaults](#hybrid-outage-room) and [two-host results](#hybrid-lab-verification).
-- [x] **[RustDesk screen transport](RUSTDESK_SCREEN_SHARE.md).** Route voice channel and direct call screen frames through a loopback-only hbbr via `/ws/screen`. Keep audio-only routes microphone-only.
+- [x] **[Screen sharing](SCREEN_SHARE.md)** uses the assigned LiveKit room for screen video and system audio. Direct calls use the default destination.
 - [ ] **Physical display checks.** Measure motion, audio synchronization and uplink with one and three viewers on desktop hardware.
 - [ ] **Regional follow-up — check Windows and Linux desktops and physical audio devices.** Test permissions, playback and recovery. Keep encrypted rooms disabled until epoch and device recovery tests pass.
 
