@@ -2,6 +2,22 @@
 
 Clone the repositories side by side. Keep separate lockfiles and build directories.
 
+## Repository checks
+
+| Repository | Checks and releases |
+| --- | --- |
+| client | Browser and desktop tests. The protocol suite builds TiscordRust/server at main. Desktop and client-web builds accept vX.Y.Z and client-vX.Y.Z. |
+| server | Rust tests and admin checks. The player integration test builds TiscordRust/tiscord-music-bot at main. Server images accept vX.Y.Z and server-vX.Y.Z. |
+| tiscord-music-bot | Rust tests, console syntax and sidecar checks before both Docker image builds. |
+| deploy and media-node | Each runs its own installer checks and Docker deployment matrix. |
+| docs | Build the proposed guides with the Pages renderer at main. |
+| tiscordrust.github.io | Build against docs at main and publish from main. A daily rebuild picks up guide changes. |
+| .github | Check the public organization profile and repository links. |
+
+For a coordinated change, run the protocol and music tests locally against matching branches before merging. The scheduled checks use the default branches.
+
+## Local setup
+
 ```sh
 git clone https://github.com/TiscordRust/server.git
 git clone https://github.com/TiscordRust/client.git
@@ -42,7 +58,7 @@ The protocol test accepts an absolute `TISCORD_BIN` override. The client CI job 
 
 | Repository | Version check | Bump command | Tag pattern | Image |
 | --- | --- | --- | --- | --- |
-| client | `node scripts/version.mjs client` | `node scripts/version.mjs client --set VERSION` | `client-vX.Y.Z` | `ghcr.io/tiscordrust/client-web` |
-| server | `node scripts/version.mjs server` | `node scripts/version.mjs server --set VERSION` | `server-vX.Y.Z` | `ghcr.io/tiscordrust/server` |
+| client | `node scripts/version.mjs client` | `node scripts/version.mjs client --set VERSION` | vX.Y.Z or client-vX.Y.Z | `ghcr.io/tiscordrust/client-web` |
+| server | `node scripts/version.mjs server` | `node scripts/version.mjs server --set VERSION` | vX.Y.Z or server-vX.Y.Z | `ghcr.io/tiscordrust/server` |
 
 Review and commit the version changes in the corresponding repository before pushing the matching tag. Only client tags generate signed desktop installers. Use the dev branch of each repository for preview builds.
